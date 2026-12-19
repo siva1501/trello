@@ -12,6 +12,12 @@ import { showCardModal } from "./modal_ui.js";
 const boardContent = document.querySelector(".content");
 const addListContainer = document.querySelector(".add-list-btn");
 
+function compareByName(a, b) {
+  return (a?.name || "").localeCompare(b?.name || "", undefined, {
+    sensitivity: "base",
+  });
+}
+
 export function enableClickableListRename(listContainer, listData) {
   const listHeader = listContainer.querySelector(".list-header");
   const listTitle = listContainer.querySelector(".list-name");
@@ -190,7 +196,9 @@ export async function loadBoard() {
     const boardLists = await getLists();
     if (!Array.isArray(boardLists)) return;
 
-    const listEntries = boardLists.map((listItem) => ({
+    const sortedLists = [...boardLists].sort(compareByName);
+
+    const listEntries = sortedLists.map((listItem) => ({
       listData: listItem,
       listContainer: buildListCard(listItem),
     }));
@@ -199,7 +207,8 @@ export async function loadBoard() {
       listEntries.map(async (entry) => {
         const listCards = await getCards(entry.listData.id);
         if (Array.isArray(listCards)) {
-          listCards.forEach((cardItem) => appendCardToList(entry.listContainer, cardItem));
+          const sortedCards = [...listCards].sort(compareByName);
+          sortedCards.forEach((cardItem) => appendCardToList(entry.listContainer, cardItem));
         }
       })
     );

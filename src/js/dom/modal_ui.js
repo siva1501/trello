@@ -16,6 +16,15 @@ const checklistContainer = document.getElementById("checklistContainer");
 let activeCard = null;
 let titleRow = null;
 
+function compareCheckItems(a, b) {
+  if (a?.state !== b?.state) {
+    return a?.state === "complete" ? 1 : -1;
+  }
+  return (a?.name || "").localeCompare(b?.name || "", undefined, {
+    sensitivity: "base",
+  });
+}
+
 // Groups the card title and Archive Card button into a single header row once
 function setupModalHeaderRow() {
   if (titleRow) return titleRow;
@@ -46,11 +55,20 @@ export async function showCardModal(card) {
   try {
     const checklists = await getCheckLists(card.id);
     if (Array.isArray(checklists) && checklists.length > 0) {
-      for (const checklist of checklists) {
+      const sortedChecklists = [...checklists].sort((a, b) =>
+        (a?.name || "").localeCompare(b?.name || "", undefined, {
+          sensitivity: "base",
+        })
+      );
+
+      for (const checklist of sortedChecklists) {
         const items = await getCheckItems(checklist.id);
+        const sortedItems = Array.isArray(items)
+          ? [...items].sort(compareCheckItems)
+          : [];
         renderCheckList(
           checklist,
-          Array.isArray(items) ? items : [],
+          sortedItems,
           activeCard.id,
           checklistContainer
         );
