@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node -e \"const fs=require('fs'); fs.mkdirSync('src/config',{recursive:true}); fs.writeFileSync('src/config/config.js', \\\"export const BOARD_ID = \\\"+JSON.stringify(process.env.BOARD_ID||'')+\\\";\\\\nexport const API_KEY = \\\"+JSON.stringify(process.env.API_KEY||'')+\\\";\\\\nexport const TOKEN = \\\"+JSON.stringify(process.env.TOKEN||'')+\\\";\\\\nexport const BASE_URL = \\\"+JSON.stringify(process.env.BASE_URL||'https://api.trello.com/1')+\\\";\\\\n\\\");\"",
+  "outputDirectory": "."
+}
